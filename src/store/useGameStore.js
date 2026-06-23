@@ -18,6 +18,7 @@ export const useGameStore = create((set, get) => ({
   },
   
   highScore: parseInt(localStorage.getItem('saigon_highscore') || '0', 10),
+  lastStartTime: 0,
 
   // Actions
   startGame: () => {
@@ -29,6 +30,7 @@ export const useGameStore = create((set, get) => ({
       coffeeCount: 0,
       speed: 15,
       currentLane: 0,
+      lastStartTime: Date.now(),
       powerups: {
         shield: 0,
         magnet: 0,

@@ -25,6 +25,8 @@ gantt
     Hỗ trợ di động & Thao tác vuốt/touch :p7, after p6, 3d
     section Phase 8: GLB Model Integration
     Thay thế Procedural Models bằng file .glb :p8, after p7, 5d
+    section Phase 9: UI Gaming Redesign
+    Thiết kế lại giao diện người dùng :p9, after p8, 4d
 ```
 
 ---
@@ -274,3 +276,37 @@ function MotorbikeGLBModel({ isDynamic, color }) {
   - [ ] Nếu FPS < 60 hoặc tải > 5s: áp dụng Draco Compression cho các file `.glb` bằng `gltf-pipeline` hoặc `@gltf-transform/cli`.
 
 *Tiêu chí nghiệm thu Phase 8:* Tất cả models xe máy, xe buýt, ly cà phê được render từ file `.glb` với chất lượng đồ họa cao hơn. Toàn bộ cơ chế gameplay (AABB collision, object pooling, physics, power-ups) hoạt động chính xác như trước khi thay thế. Game duy trì ≥ 60 FPS và tải xong trong < 5 giây. Không có hiện tượng "pop-in" model gây giật khung hình khi spawn obstacle.
+
+---
+
+### Phase 9: Thiết kế lại giao diện người dùng (UI Gaming & Saigon Style Redesign)
+**Mục tiêu:** Nâng cấp toàn diện thiết kế mỹ thuật các màn hình giao diện (MainMenu, HUD, LoadingScreen, GameOverScreen) theo phong cách đậm chất gaming, thể thao đường phố và bản sắc văn hóa Sài Gòn ban đêm.
+
+- [x] **Task 9.1: Cập nhật Design Tokens & Fonts trong `index.css`**
+  - [x] Nhập font `Bebas Neue` từ Google Fonts.
+  - [x] Thiết lập các biến màu sắc Neon (Saigon Green, Sunset Orange, Cyber Pink) và các hiệu ứng đổ bóng phát sáng.
+  - [x] Định nghĩa các class CSS tiện ích cho phong cách góc vát chéo (`.gaming-slanted`), sọc phân cách đường bộ (`.caution-stripes`), neon nhấp nháy (`.neon-flicker`).
+- [x] **Task 9.2: Redesign màn hình tải tài nguyên (LoadingScreen)**
+  - [x] Thay đổi loader truyền thống thành bánh xe máy quay nhanh tóe lửa/khói (CSS animation).
+  - [x] Thiết kế lại thanh tiến trình (progress bar) dạng cột năng lượng đứt đoạn (segmented).
+  - [x] Thêm mảng text trạng thái ngẫu nhiên vui vẻ về công việc của shipper khi tải game.
+- [x] **Task 9.3: Redesign màn hình Menu chính (MainMenu)**
+  - [x] Làm hiệu ứng chữ neon nhấp nháy phát sáng cho tiêu đề "SÀI GÒN RUSH".
+  - [x] Cách điệu hóa Badge Kỷ Lục thành biển số xe máy Sài Gòn cũ.
+  - [x] Thiết kế lại các phím điều khiển giả lập phím cơ 3D phẳng trực quan.
+  - [x] Thiết kế nút "BẮT ĐẦU CHẠY" xiên góc hầm hố với hiệu ứng vệt sáng quét qua.
+- [x] **Task 9.4: Redesign HUD trong trận đấu (HUD)**
+  - [x] Thiết kế lại bảng khoảng cách (Score) và bộ đếm Cà phê thành bảng hiển thị LCD xéo góc.
+  - [x] Biến đổi bộ đếm tốc độ m/s thành đồng hồ đo tốc độ (Speedometer) dạng dải vòng cung thể thao.
+  - [x] Thay đổi các thanh Power-up đếm ngược thành thanh năng lượng đứt đoạn neon rực rỡ.
+  - [x] Thu nhỏ DevTools thành bảng lệnh hacker thu gọn góc màn hình.
+- [x] **Task 9.5: Redesign màn hình kết thúc game (GameOverScreen)**
+  - [x] Thêm hiệu ứng rung lắc/glitch chữ "VA CHẠM RỒI!" màu đỏ neon.
+  - [x] Thiết kế bảng kết quả Stats Showcase dưới dạng một hóa đơn giao hàng (Shipper Order Receipt) bị xé rách độc đáo.
+  - [x] Thiết kế lại các nút "CHƠI LẠI", "MENU" vát chéo thể thao.
+- [x] **Task 9.6: Kiểm tra tương thích Responsive & Trải nghiệm**
+  - [x] Đảm bảo các giao diện vát chéo, neon hiển thị sắc nét, responsive tốt trên các dòng điện thoại, máy tính bảng và desktop.
+  - [x] Tối ưu CSS để không ảnh hưởng đến FPS của game (giữ vững ≥ 60 FPS).
+
+*Tiêu chí nghiệm thu Phase 9:* Giao diện mang lại cảm giác gaming rõ rệt, kết hợp hài hòa văn hóa Sài Gòn cổ điển và phong cách thể thao/neon hiện đại. Tất cả các nút bấm, hiệu ứng hover, tiến trình tải tài nguyên hoạt động mượt mà. Game responsive tốt trên cả PC và Mobile, không bị lỗi hiển thị hay tràn khung.
+

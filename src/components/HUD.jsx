@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useGameStore } from '../store/useGameStore';
-import { Coffee, Shield, Zap, Flame, Terminal, HelpCircle, AlertTriangle } from 'lucide-react';
+import { Coffee, Shield, Zap, Terminal, AlertTriangle, Disc } from 'lucide-react';
 
 export default function HUD() {
   const {
@@ -16,6 +16,7 @@ export default function HUD() {
   } = useGameStore();
 
   const [showDevTools, setShowDevTools] = useState(false);
+  const maxSpeed = 35; // Giới hạn tốc độ tối đa quy định trong store
 
   // Vòng lặp tick power-up thời gian thực trong giao diện
   useEffect(() => {
@@ -37,122 +38,174 @@ export default function HUD() {
     return () => cancelAnimationFrame(frameId);
   }, [speed, tickPowerUps, incrementScore]);
 
+  // Tính toán stroke-dashoffset cho đồng hồ công tơ mét xe máy
+  // Chu vi nửa vòng tròn bán kính 36 là khoảng 113 (PI * R)
+  // Góc chạy từ trái qua phải
+  const speedPercentage = Math.min(1, speed / maxSpeed);
+  const dashArray = 113;
+  const dashOffset = dashArray - (dashArray * speedPercentage);
+
   return (
     <div className="hud-overlay">
-      {/* HUD Header: Trạng thái điểm và Cà phê */}
+      {/* HUD Header: Trạng thái điểm, Cà phê và Đồng hồ tốc độ */}
       <div className="hud-header ui-interactive">
-        <div className="glass-panel stat-card score-card">
-          <span className="stat-label">KHOẢNG CÁCH</span>
-          <span className="stat-value">{Math.floor(score).toLocaleString()}<span className="unit">m</span></span>
+        
+        {/* Score Card */}
+        <div className="hud-stat-panel score-panel gaming-slanted-card neon-border-green">
+          <span className="stat-label-gaming gaming-font">KHOẢNG CÁCH RUN</span>
+          <span className="stat-value-gaming gaming-font">
+            {Math.floor(score).toLocaleString()}
+            <span className="unit-gaming">M</span>
+          </span>
         </div>
 
-        <div className="glass-panel stat-card coffee-card">
-          <Coffee className="icon coffee-icon" />
-          <div className="stat-text">
-            <span className="stat-label">CÀ PHÊ</span>
-            <span className="stat-value">{coffeeCount}</span>
+        {/* Speedometer (Đồng hồ công tơ mét xe máy) */}
+        <div className="speedometer-panel gaming-slanted-card neon-border-orange">
+          <div className="speedometer-gauge-wrapper">
+            <svg viewBox="0 0 100 50" className="speedometer-arc">
+              {/* Nền xám mờ */}
+              <path 
+                d="M 14 45 A 36 36 0 0 1 86 45" 
+                fill="none" 
+                stroke="rgba(255,255,255,0.06)" 
+                strokeWidth="7" 
+                strokeLinecap="round" 
+              />
+              {/* Vòng cung tốc độ active */}
+              <path 
+                d="M 14 45 A 36 36 0 0 1 86 45" 
+                fill="none" 
+                stroke="url(#speedGradient)" 
+                strokeWidth="8" 
+                strokeLinecap="round" 
+                strokeDasharray={dashArray}
+                strokeDashoffset={dashOffset}
+                style={{ transition: 'stroke-dashoffset 0.15s ease-out' }}
+              />
+              
+              <defs>
+                <linearGradient id="speedGradient" x1="0%" y1="100%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="var(--primary-neon)" />
+                  <stop offset="60%" stopColor="var(--accent-neon)" />
+                  <stop offset="100%" stopColor="var(--pink-neon)" />
+                </linearGradient>
+              </defs>
+            </svg>
+            
+            <div className="speedometer-center-text">
+              <span className="speed-number gaming-font">{speed.toFixed(1)}</span>
+              <span className="speed-unit gaming-font">M/S</span>
+            </div>
+          </div>
+          <span className="stat-label-gaming speed-label gaming-font">TỐC ĐỘ XE</span>
+        </div>
+
+        {/* Coffee Card */}
+        <div className="hud-stat-panel coffee-panel gaming-slanted-card neon-border-pink">
+          <div className="coffee-hud-content">
+            <Coffee className="coffee-icon-hud neon-flicker" size={26} />
+            <div className="coffee-hud-text">
+              <span className="stat-label-gaming gaming-font">CÀ PHÊ SỮA ĐÁ</span>
+              <span className="stat-value-gaming gaming-font color-coffee">{coffeeCount}</span>
+            </div>
           </div>
         </div>
 
-        <div className="glass-panel stat-card speed-card">
-          <Flame className="icon speed-icon" />
-          <div className="stat-text">
-            <span className="stat-label">TỐC ĐỘ</span>
-            <span className="stat-value">{speed.toFixed(1)}<span className="unit">m/s</span></span>
-          </div>
-        </div>
       </div>
 
-      {/* HUD Sidebar: Danh sách Power-ups đang chạy */}
+      {/* HUD Sidebar: Danh sách Power-ups đếm ngược dạng Segmented */}
       <div className="hud-sidebar">
         {powerups.shield > 0 && (
-          <div className="glass-panel powerup-indicator shield-active glow-green-panel">
-            <div className="powerup-icon-wrapper">
-              <Shield size={18} />
-            </div>
-            <div className="powerup-info">
-              <span className="powerup-name">NÓN LÁ (KHIÊN)</span>
-              <div className="progress-bg">
-                <div 
-                  className="progress-fill" 
-                  style={{ width: `${(powerups.shield / 10) * 100}%`, backgroundColor: '#4ade80' }}
-                />
+          <div className={`powerup-card neon-border-green ${powerups.shield < 3 ? 'low-time-pulse' : ''}`}>
+            <div className="powerup-header-row">
+              <div className="powerup-icon-glow green">
+                <Shield size={16} />
               </div>
+              <span className="powerup-name-text gaming-font">NÓN LÁ (KHIÊN)</span>
+              <span className="powerup-timer-text gaming-font">{powerups.shield.toFixed(1)}S</span>
             </div>
-            <span className="powerup-time">{powerups.shield.toFixed(1)}s</span>
+            <div className="powerup-segmented-bar-outer">
+              <div 
+                className="powerup-segmented-bar-fill fill-green" 
+                style={{ width: `${(powerups.shield / 10) * 100}%` }}
+              />
+            </div>
           </div>
         )}
 
         {powerups.magnet > 0 && (
-          <div className="glass-panel powerup-indicator magnet-active glow-orange-panel">
-            <div className="powerup-icon-wrapper">
-              <Zap size={18} />
-            </div>
-            <div className="powerup-info">
-              <span className="powerup-name">BÁNH MÌ (HÚT)</span>
-              <div className="progress-bg">
-                <div 
-                  className="progress-fill" 
-                  style={{ width: `${(powerups.magnet / 15) * 100}%`, backgroundColor: '#fb923c' }}
-                />
+          <div className={`powerup-card neon-border-orange ${powerups.magnet < 3 ? 'low-time-pulse' : ''}`}>
+            <div className="powerup-header-row">
+              <div className="powerup-icon-glow orange">
+                <Zap size={16} />
               </div>
+              <span className="powerup-name-text gaming-font">BÁNH MÌ (HÚT CÀ PHÊ)</span>
+              <span className="powerup-timer-text gaming-font">{powerups.magnet.toFixed(1)}S</span>
             </div>
-            <span className="powerup-time">{powerups.magnet.toFixed(1)}s</span>
+            <div className="powerup-segmented-bar-outer">
+              <div 
+                className="powerup-segmented-bar-fill fill-orange" 
+                style={{ width: `${(powerups.magnet / 15) * 100}%` }}
+              />
+            </div>
           </div>
         )}
 
         {powerups.multiplier > 0 && (
-          <div className="glass-panel powerup-indicator multiplier-active">
-            <div className="powerup-icon-wrapper" style={{ backgroundColor: '#a855f7' }}>
-              <Coffee size={18} />
-            </div>
-            <div className="powerup-info">
-              <span className="powerup-name">TRÀ ĐÁ (X2)</span>
-              <div className="progress-bg">
-                <div 
-                  className="progress-fill" 
-                  style={{ width: `${(powerups.multiplier / 12) * 100}%`, backgroundColor: '#c084fc' }}
-                />
+          <div className={`powerup-card neon-border-pink ${powerups.multiplier < 3 ? 'low-time-pulse' : ''}`}>
+            <div className="powerup-header-row">
+              <div className="powerup-icon-glow pink">
+                <Coffee size={16} />
               </div>
+              <span className="powerup-name-text gaming-font">TRÀ ĐÁ (X2 ĐIỂM)</span>
+              <span className="powerup-timer-text gaming-font">{powerups.multiplier.toFixed(1)}S</span>
             </div>
-            <span className="powerup-time">{powerups.multiplier.toFixed(1)}s</span>
+            <div className="powerup-segmented-bar-outer">
+              <div 
+                className="powerup-segmented-bar-fill fill-pink" 
+                style={{ width: `${(powerups.multiplier / 12) * 100}%` }}
+              />
+            </div>
           </div>
         )}
       </div>
 
-      {/* Dev Simulation Tools Panel */}
+      {/* Dev Simulation Tools Panel - Hacker Console Style */}
       <div className="dev-tools-container ui-interactive">
         <button 
-          className="btn-secondary dev-toggle-btn"
+          className="dev-toggle-hacker gaming-font"
           onClick={() => setShowDevTools(!showDevTools)}
         >
-          <Terminal size={16} />
-          {showDevTools ? 'Ẩn DevTools' : 'Hiện DevTools'}
+          <Terminal size={14} style={{ marginRight: '6px' }} />
+          {showDevTools ? 'DISCONNECT CONSOLE' : 'CONNECT DEBUG CONSOLE'}
         </button>
 
         {showDevTools && (
-          <div className="glass-panel dev-panel">
-            <h4>Bảng thử nghiệm Gameplay (Phase 1)</h4>
-            <p className="dev-desc">Dùng các nút dưới đây để mô phỏng tương tác trước khi tích hợp canvas 3D.</p>
-            <div className="dev-actions">
-              <button className="dev-btn green" onClick={collectCoffee}>
-                +1 Ly Cà Phê
+          <div className="dev-panel-hacker neon-border-green">
+            <div className="hacker-header">
+              <Disc size={12} className="hacker-dot" />
+              <span className="hacker-title gaming-font">SYSTEM DEBUG PANEL v1.0</span>
+            </div>
+            <p className="hacker-desc">&gt;&gt;&gt; SIMULATE GAMEPLAY CONTROLS FOR TESTING</p>
+            <div className="dev-actions-grid">
+              <button className="hacker-btn action-coffee" onClick={collectCoffee}>
+                +1 COFFEE
               </button>
-              <button className="dev-btn" onClick={() => incrementScore(250)}>
-                +250m Điểm
+              <button className="hacker-btn" onClick={() => incrementScore(250)}>
+                +250M SCORE
               </button>
-              <button className="dev-btn yellow" onClick={() => activatePowerUp('shield', 10)}>
-                Nhặt Nón Lá (10s)
+              <button className="hacker-btn action-shield" onClick={() => activatePowerUp('shield', 10)}>
+                SHIELD (10S)
               </button>
-              <button className="dev-btn orange" onClick={() => activatePowerUp('magnet', 15)}>
-                Nhặt Bánh Mì (15s)
+              <button className="hacker-btn action-magnet" onClick={() => activatePowerUp('magnet', 15)}>
+                MAGNET (15S)
               </button>
-              <button className="dev-btn purple" onClick={() => activatePowerUp('multiplier', 12)}>
-                Nhặt Trà Đá (12s)
+              <button className="hacker-btn action-multiplier" onClick={() => activatePowerUp('multiplier', 12)}>
+                MULTIPLIER (12S)
               </button>
-              <button className="dev-btn red" onClick={endGame}>
-                <AlertTriangle size={14} style={{ marginRight: '4px' }} />
-                Mô phỏng va chạm (Game Over)
+              <button className="hacker-btn action-crash" onClick={endGame}>
+                <AlertTriangle size={12} style={{ marginRight: '4px' }} />
+                CRASH TEST
               </button>
             </div>
           </div>
@@ -166,310 +219,384 @@ export default function HUD() {
           left: 0;
           width: 100%;
           height: 100%;
-          padding: 24px;
+          padding: 12px;
           display: flex;
           flex-direction: column;
           justify-content: space-between;
           pointer-events: none;
         }
 
-        /* --- STAT CARDS --- */
+        /* --- STAT PANELS --- */
         .hud-header {
           display: flex;
           justify-content: space-between;
-          align-items: center;
-          width: 100%;
-          gap: 16px;
-        }
-
-        .stat-card {
-          padding: 10px 20px;
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          min-width: 140px;
-        }
-
-        .score-card {
-          flex-direction: column;
           align-items: flex-start;
-          gap: 2px;
+          width: 100%;
+          gap: 12px;
         }
 
-        .stat-label {
-          font-size: 0.7rem;
-          font-weight: 700;
-          letter-spacing: 1px;
-          color: rgba(255, 255, 255, 0.5);
-          text-transform: uppercase;
+        .hud-stat-panel {
+          background: rgba(15, 23, 42, 0.88);
+          padding: 6px 12px;
+          min-width: 110px;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
         }
 
-        .stat-value {
-          font-family: var(--font-display);
-          font-weight: 800;
-          font-size: 1.6rem;
+        .stat-label-gaming {
+          font-size: 0.6rem;
+          font-weight: bold;
+          letter-spacing: 0.5px;
+          color: #64748b;
+          margin-bottom: 1px;
+        }
+
+        .stat-value-gaming {
+          font-size: 1.25rem;
           color: #fff;
           line-height: 1.1;
         }
 
-        .stat-value .unit {
-          font-size: 0.9rem;
-          font-weight: 500;
-          color: rgba(255, 255, 255, 0.6);
+        .unit-gaming {
+          font-size: 0.75rem;
+          color: var(--primary-neon);
           margin-left: 2px;
         }
 
-        .coffee-card {
-          border-color: rgba(251, 191, 36, 0.2);
-          box-shadow: 0 4px 20px rgba(251, 191, 36, 0.05);
+        .color-coffee {
+          color: var(--accent-neon);
+          text-shadow: 0 0 6px rgba(249, 115, 22, 0.3);
         }
 
-        .coffee-icon {
-          color: #fbbf24;
-          fill: rgba(251, 191, 36, 0.1);
-          width: 28px;
-          height: 28px;
-          filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.4));
-        }
-
-        .speed-card {
-          border-color: rgba(239, 68, 68, 0.2);
-        }
-
-        .speed-icon {
-          color: #ef4444;
-          width: 28px;
-          height: 28px;
-          animation: pulse 1.5s infinite alternate;
-        }
-
-        .stat-text {
-          display: flex;
-          flex-direction: column;
-          align-items: flex-start;
-          gap: 2px;
-        }
-
-        /* --- SIDEBAR POWERUPS --- */
-        .hud-sidebar {
-          position: absolute;
-          top: 94px;
-          right: 24px;
-          display: flex;
-          flex-direction: column;
-          gap: 10px;
-          width: 260px;
-        }
-
-        .powerup-indicator {
+        .coffee-hud-content {
           display: flex;
           align-items: center;
-          gap: 12px;
-          padding: 8px 12px;
-          border-radius: 12px;
-          animation: slideIn 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+          gap: 8px;
         }
 
-        .powerup-icon-wrapper {
+        .coffee-icon-hud {
+          color: var(--accent-neon);
+          filter: drop-shadow(0 0 5px rgba(249, 115, 22, 0.6));
+        }
+
+        .coffee-hud-text {
           display: flex;
+          flex-direction: column;
+        }
+
+        /* --- SPEEDOMETER --- */
+        .speedometer-panel {
+          background: rgba(15, 23, 42, 0.9);
+          padding: 4px 14px;
+          display: flex;
+          flex-direction: column;
           align-items: center;
           justify-content: center;
-          width: 32px;
-          height: 32px;
-          border-radius: 8px;
-          background: rgba(255, 255, 255, 0.1);
-          color: #fff;
+          min-width: 110px;
+          position: relative;
         }
 
-        .shield-active .powerup-icon-wrapper {
-          background-color: #22c55e;
-          box-shadow: 0 0 8px rgba(34, 197, 94, 0.4);
-        }
-
-        .magnet-active .powerup-icon-wrapper {
-          background-color: #f97316;
-          box-shadow: 0 0 8px rgba(249, 115, 22, 0.4);
-        }
-
-        .powerup-info {
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-          gap: 4px;
-        }
-
-        .powerup-name {
-          font-size: 0.75rem;
-          font-weight: 800;
-          letter-spacing: 0.5px;
-          color: #fff;
-        }
-
-        .progress-bg {
-          width: 100%;
-          height: 4px;
-          background: rgba(255, 255, 255, 0.1);
-          border-radius: 2px;
+        .speedometer-gauge-wrapper {
+          position: relative;
+          width: 70px;
+          height: 35px;
           overflow: hidden;
         }
 
-        .progress-fill {
+        .speedometer-arc {
+          width: 100%;
           height: 100%;
-          border-radius: 2px;
+        }
+
+        .speedometer-center-text {
+          position: absolute;
+          bottom: 1px;
+          left: 50%;
+          transform: translateX(-50%);
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          line-height: 1;
+        }
+
+        .speed-number {
+          font-size: 1.1rem;
+          color: #fff;
+          font-weight: 800;
+        }
+
+        .speed-unit {
+          font-size: 0.55rem;
+          color: var(--accent-neon);
+          letter-spacing: 0.2px;
+        }
+
+        .speed-label {
+          margin-top: 2px;
+        }
+
+        /* --- POWERUPS SIDEBAR --- */
+        .hud-sidebar {
+          position: absolute;
+          top: 68px;
+          right: 12px;
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          width: 170px;
+        }
+
+        .powerup-card {
+          background: rgba(15, 23, 42, 0.93);
+          padding: 6px 10px;
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          border-radius: 4px;
+          animation: slideInHUD 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.2);
+        }
+
+        @keyframes slideInHUD {
+          from { transform: translateX(40px); opacity: 0; }
+          to { transform: translateX(0); opacity: 1; }
+        }
+
+        .powerup-header-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          width: 100%;
+        }
+
+        .powerup-icon-glow {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 20px;
+          height: 20px;
+          border-radius: 4px;
+          color: #000;
+        }
+
+        .powerup-icon-glow.green {
+          background: var(--primary-neon);
+          box-shadow: 0 0 6px rgba(34, 197, 94, 0.5);
+        }
+
+        .powerup-icon-glow.orange {
+          background: var(--accent-neon);
+          box-shadow: 0 0 6px rgba(249, 115, 22, 0.5);
+        }
+
+        .powerup-icon-glow.pink {
+          background: var(--pink-neon);
+          box-shadow: 0 0 6px rgba(244, 63, 94, 0.5);
+        }
+
+        .powerup-name-text {
+          font-size: 0.65rem;
+          color: #fff;
+          flex: 1;
+          margin-left: 6px;
+        }
+
+        .powerup-timer-text {
+          font-size: 0.7rem;
+          color: #94a3b8;
+        }
+
+        .powerup-segmented-bar-outer {
+          width: 100%;
+          height: 6px;
+          background: rgba(0, 0, 0, 0.5);
+          border: 1px solid rgba(255, 255, 255, 0.08);
+          padding: 1px;
+          overflow: hidden;
+        }
+
+        .powerup-segmented-bar-fill {
+          height: 100%;
           transition: width 0.1s linear;
         }
 
-        .powerup-time {
-          font-family: var(--font-display);
-          font-weight: 700;
-          font-size: 0.85rem;
-          color: rgba(255, 255, 255, 0.8);
+        .powerup-segmented-bar-fill.fill-green {
+          background-image: repeating-linear-gradient(
+            90deg,
+            var(--primary-neon),
+            var(--primary-neon) 3px,
+            transparent 3px,
+            transparent 5px
+          );
         }
 
-        /* --- DEV SIMULATOR PANEL --- */
+        .powerup-segmented-bar-fill.fill-orange {
+          background-image: repeating-linear-gradient(
+            90deg,
+            var(--accent-neon),
+            var(--accent-neon) 3px,
+            transparent 3px,
+            transparent 5px
+          );
+        }
+
+        .powerup-segmented-bar-fill.fill-pink {
+          background-image: repeating-linear-gradient(
+            90deg,
+            var(--pink-neon),
+            var(--pink-neon) 3px,
+            transparent 3px,
+            transparent 5px
+          );
+        }
+
+        .low-time-pulse {
+          animation: pulse-border-red 0.5s infinite alternate;
+        }
+
+        @keyframes pulse-border-red {
+          0% { border-color: rgba(255, 255, 255, 0.1); }
+          100% { border-color: var(--pink-neon); box-shadow: 0 0 8px rgba(244, 63, 94, 0.3); }
+        }
+
+        /* --- DEBUG PANEL HACKER --- */
         .dev-tools-container {
           display: flex;
           flex-direction: column;
           align-items: flex-start;
-          gap: 10px;
+          gap: 8px;
           margin-top: auto;
           width: 320px;
         }
 
-        .dev-toggle-btn {
-          padding: 8px 16px;
-          font-size: 0.8rem;
-          border-radius: 8px;
+        .dev-toggle-hacker {
+          background: rgba(15, 23, 42, 0.95);
+          border: 2px solid #334155;
+          color: #94a3b8;
+          padding: 6px 12px;
+          font-size: 0.75rem;
+          cursor: pointer;
+          transition: all 0.2s;
         }
 
-        .dev-panel {
+        .dev-toggle-hacker:hover {
+          border-color: var(--primary-neon);
+          color: var(--primary-neon);
+          box-shadow: 0 0 10px rgba(34, 197, 94, 0.2);
+        }
+
+        .dev-panel-hacker {
           width: 100%;
-          padding: 16px;
+          background: rgba(10, 15, 30, 0.96);
+          padding: 15px;
           display: flex;
           flex-direction: column;
           gap: 10px;
-          animation: slideUp 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+          font-family: 'Courier New', Courier, monospace;
         }
 
-        .dev-panel h4 {
-          font-size: 0.85rem;
-          color: var(--primary-light);
-          margin-bottom: 2px;
+        .hacker-header {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          border-bottom: 1px solid rgba(34, 197, 94, 0.2);
+          padding-bottom: 6px;
         }
 
-        .dev-desc {
-          font-size: 0.75rem;
-          color: rgba(255, 255, 255, 0.5);
-          line-height: 1.3;
+        .hacker-dot {
+          color: var(--primary-neon);
+          animation: blink-dot 1s infinite alternate;
         }
 
-        .dev-actions {
+        @keyframes blink-dot {
+          from { opacity: 0.3; }
+          to { opacity: 1; }
+        }
+
+        .hacker-title {
+          font-size: 0.8rem;
+          color: var(--primary-neon);
+        }
+
+        .hacker-desc {
+          font-size: 0.65rem;
+          color: #64748b;
+        }
+
+        .dev-actions-grid {
           display: grid;
           grid-template-columns: repeat(2, 1fr);
           gap: 8px;
         }
 
-        .dev-btn {
-          background: rgba(255, 255, 255, 0.05);
-          border: 1px solid rgba(255, 255, 255, 0.08);
-          color: #fff;
-          padding: 8px;
-          border-radius: 6px;
-          font-size: 0.75rem;
-          font-weight: 600;
+        .hacker-btn {
+          background: #0f172a;
+          border: 1px solid #334155;
+          color: #cbd5e1;
+          padding: 6px 4px;
+          font-size: 0.7rem;
+          font-family: inherit;
           cursor: pointer;
-          transition: all var(--transition-fast);
-          display: flex;
-          align-items: center;
-          justify-content: center;
+          transition: all 0.1s;
         }
 
-        .dev-btn:hover {
-          background: rgba(255, 255, 255, 0.12);
-          transform: translateY(-1px);
+        .hacker-btn:hover {
+          background: rgba(255, 255, 255, 0.05);
+          border-color: #475569;
         }
 
-        .dev-btn.green:hover {
-          background: rgba(74, 222, 128, 0.2);
-          border-color: rgba(74, 222, 128, 0.4);
-          color: #4ade80;
-        }
-
-        .dev-btn.yellow:hover {
-          background: rgba(253, 224, 71, 0.2);
-          border-color: rgba(253, 224, 71, 0.4);
-          color: #fde047;
-        }
-
-        .dev-btn.orange:hover {
-          background: rgba(251, 146, 60, 0.2);
-          border-color: rgba(251, 146, 60, 0.4);
-          color: #fb923c;
-        }
-
-        .dev-btn.purple:hover {
-          background: rgba(192, 132, 252, 0.2);
-          border-color: rgba(192, 132, 252, 0.4);
-          color: #c084fc;
-        }
-
-        .dev-btn.red {
+        .hacker-btn.action-coffee:hover { color: var(--accent-neon); border-color: var(--accent-neon); }
+        .hacker-btn.action-shield:hover { color: var(--primary-neon); border-color: var(--primary-neon); }
+        .hacker-btn.action-magnet:hover { color: var(--accent-neon); border-color: var(--accent-neon); }
+        .hacker-btn.action-multiplier:hover { color: var(--pink-neon); border-color: var(--pink-neon); }
+        .hacker-btn.action-crash {
           grid-column: span 2;
-          background: rgba(239, 68, 68, 0.1);
-          border-color: rgba(239, 68, 68, 0.2);
-          color: #f87171;
+          background: rgba(244, 63, 94, 0.08);
+          border-color: rgba(244, 63, 94, 0.3);
+          color: var(--pink-neon);
+        }
+        .hacker-btn.action-crash:hover {
+          background: rgba(244, 63, 94, 0.2);
+          border-color: var(--pink-neon);
         }
 
-        .dev-btn.red:hover {
-          background: rgba(239, 68, 68, 0.25);
-          border-color: rgba(239, 68, 68, 0.4);
-          box-shadow: 0 0 10px rgba(239, 68, 68, 0.2);
-        }
-
-        /* --- ANIMATIONS --- */
-        @keyframes slideIn {
-          from { transform: translateX(30px); opacity: 0; }
-          to { transform: translateX(0); opacity: 1; }
-        }
-
-        @keyframes slideUp {
-          from { transform: translateY(20px); opacity: 0; }
-          to { transform: translateY(0); opacity: 1; }
-        }
-
-        @keyframes pulse {
-          0% { transform: scale(1); filter: drop-shadow(0 0 2px rgba(239, 68, 68, 0.2)); }
-          100% { transform: scale(1.1); filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.6)); }
-        }
-
+        /* --- RESPONSIVE --- */
         @media (max-width: 768px) {
           .hud-overlay {
-            padding: 16px;
+            padding: 12px;
           }
           .hud-header {
-            gap: 8px;
+            gap: 6px;
           }
-          .stat-card {
+          .hud-stat-panel {
+            padding: 8px 12px;
+            min-width: 100px;
+          }
+          .stat-value-gaming {
+            font-size: 1.3rem;
+          }
+          .speedometer-panel {
+            min-width: 110px;
             padding: 6px 12px;
-            min-width: auto;
           }
-          .stat-value {
-            font-size: 1.2rem;
+          .speedometer-gauge-wrapper {
+            width: 80px;
+            height: 40px;
+          }
+          .speed-number {
+            font-size: 1.1rem;
           }
           .hud-sidebar {
-            width: 200px;
-            top: 76px;
-            right: 16px;
+            width: 180px;
+            top: 74px;
+            right: 12px;
           }
-          .powerup-indicator {
-            padding: 6px 10px;
-          }
-          .powerup-name {
+          .powerup-name-text {
             font-size: 0.65rem;
           }
           .dev-tools-container {
             width: 100%;
-            max-width: 280px;
+            max-width: 250px;
           }
         }
       `}</style>

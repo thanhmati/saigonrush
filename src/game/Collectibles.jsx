@@ -229,6 +229,12 @@ export function Collectible({ id, active, type, lane, zStart, yStart, onDestroy 
         const overlapZ = Math.abs(pZ - iZ) < (pDepth + iDepth) / 2;
         
         if (overlapX && overlapY && overlapZ) {
+          // Ngăn ngừa race condition khi vừa chơi lại
+          const lastStartTime = useGameStore.getState().lastStartTime || 0;
+          if (Date.now() - lastStartTime < 150) {
+            return;
+          }
+
           if (type === 'coffee') {
             playSFX('collect');
             window.dispatchEvent(

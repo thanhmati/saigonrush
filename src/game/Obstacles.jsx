@@ -612,6 +612,12 @@ export function Obstacle({ id, active, type, lane, zStart, onDestroy }) {
         const overlapZ = Math.abs(pZ - oZ) < (pDepth + obsSize.depth) / 2;
 
         if (overlapX && overlapY && overlapZ) {
+          // Ngăn ngừa race condition: bỏ qua va chạm rác từ ván cũ khi vừa chơi lại
+          const lastStartTime = useGameStore.getState().lastStartTime || 0;
+          if (Date.now() - lastStartTime < 150) {
+            return;
+          }
+
           const crashY = oY + obsSize.yOffset;
 
           // Collision detected!

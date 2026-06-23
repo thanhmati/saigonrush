@@ -1,6 +1,6 @@
 import React from 'react';
 import { useGameStore } from '../store/useGameStore';
-import { RotateCcw, Home, Trophy, Sparkles, Coffee } from 'lucide-react';
+import { RotateCcw, Home, Sparkles } from 'lucide-react';
 
 export default function GameOverScreen() {
   const { score, highScore, startGame, coffeeCount } = useGameStore();
@@ -11,55 +11,82 @@ export default function GameOverScreen() {
     useGameStore.setState({ gameState: 'MENU' });
   };
 
+  // Generate a random order ID for the shipper receipt
+  const receiptOrderId = React.useMemo(() => {
+    return `SG-${Math.floor(100000 + Math.random() * 900000)}`;
+  }, []);
+
   return (
     <div className="gameover-container">
-      <div className="glass-panel gameover-card hover-float glow-orange-panel">
-        <h2 className="gameover-title">VA CHẠM RỒI!</h2>
+      <div className="gameover-card-gaming gaming-slanted-card neon-border-pink">
+        
+        {/* Shaking Title */}
+        <h2 className="gameover-title-gaming gaming-font glitch-text shake-anim">VA CHẠM RỒI!</h2>
         
         {isNewHighScore ? (
-          <div className="new-record-badge">
-            <Sparkles className="sparkle-icon" size={18} />
-            <span>KỶ LỤC MỚI THIẾT LẬP!</span>
-            <Sparkles className="sparkle-icon" size={18} />
+          <div className="new-record-badge-gaming gaming-font">
+            <Sparkles className="sparkle-icon" size={16} />
+            <span>KỶ LỤC ĐƯỜNG PHỐ MỚI!</span>
+            <Sparkles className="sparkle-icon" size={16} />
           </div>
         ) : (
-          <p className="gameover-subtitle">Bạn đã rất nỗ lực trên đường phố!</p>
+          <p className="gameover-subtitle-gaming">Xe đã đổ, shipper đã ngã! Hãy sửa xe chạy lại nào.</p>
         )}
 
-        <div className="stats-showcase">
-          <div className="stat-row">
-            <span className="label">QUÃNG ĐƯỜNG CHẠY:</span>
-            <span className="value primary-text">{Math.floor(score).toLocaleString()}m</span>
-          </div>
+        {/* Stats Showcase: Shipper Order Receipt */}
+        <div className="shipper-receipt-wrapper">
+          <div className="receipt-sawtooth-top" />
+          <div className="shipper-receipt">
+            <div className="receipt-header">
+              <span className="receipt-title gaming-font">HÓA ĐƠN SHIP HÀNG</span>
+              <span className="receipt-order-id">MÃ ĐƠN: {receiptOrderId}</span>
+              <span className="receipt-date">NGÀY: {new Date().toLocaleDateString('vi-VN')}</span>
+            </div>
+            
+            <div className="receipt-divider" />
+            
+            <div className="receipt-body">
+              <div className="receipt-row">
+                <span>QUÃNG ĐƯỜNG GIAO:</span>
+                <span className="receipt-bold">{Math.floor(score).toLocaleString()}m</span>
+              </div>
+              <div className="receipt-row">
+                <span>CÀ PHÊ SHIP ĐƯỢC:</span>
+                <span className="receipt-bold">x{coffeeCount} Ly</span>
+              </div>
+              <div className="receipt-row">
+                <span>PHÍ SHIP TÍNH ĐIỂM:</span>
+                <span className="receipt-bold text-green">{(coffeeCount * 50).toLocaleString()} Đ</span>
+              </div>
+            </div>
 
-          <div className="stat-row">
-            <span className="label">CÀ PHÊ ĐÃ THU THẬP:</span>
-            <span className="value coffee-text">
-              <Coffee size={16} style={{ display: 'inline', marginRight: '4px', verticalAlign: 'middle' }} />
-              {coffeeCount} ly
-            </span>
-          </div>
+            <div className="receipt-divider" />
 
-          <div className="stat-row border-top">
-            <span className="label">
-              <Trophy size={16} className="trophy-icon" style={{ display: 'inline', marginRight: '6px', verticalAlign: 'middle' }} />
-              KỶ LỤC CỦA BẠN:
-            </span>
-            <span className="value gold-text">{highScore.toLocaleString()}m</span>
+            <div className="receipt-footer">
+              <div className="receipt-row total-row">
+                <span className="gaming-font">KỶ LỤC TÍCH LŨY:</span>
+                <span className="gaming-font total-val">{highScore.toLocaleString()}m</span>
+              </div>
+            </div>
+            
+            <div className="receipt-thanks">CẢM ƠN QUÝ KHÁCH ĐÃ ỦNG HỘ!</div>
           </div>
+          <div className="receipt-sawtooth-bottom" />
         </div>
 
-        <div className="action-buttons">
-          <button className="btn-primary replay-btn" onClick={startGame}>
-            <RotateCcw size={18} />
-            CHƠI LẠI
+        {/* Slanted Actions Buttons */}
+        <div className="action-buttons-gaming">
+          <button className="btn-primary-gaming replay-btn-gaming gaming-font gaming-slanted" onClick={startGame}>
+            <RotateCcw size={18} style={{ transform: 'skewX(10deg)' }} />
+            <span style={{ transform: 'skewX(10deg)' }}>CHƠI LẠI NGAY</span>
           </button>
           
-          <button className="btn-secondary menu-btn" onClick={handleBackToMenu}>
-            <Home size={18} />
-            TRỞ VỀ MENU
+          <button className="btn-secondary-gaming menu-btn-gaming gaming-font gaming-slanted" onClick={handleBackToMenu}>
+            <Home size={18} style={{ transform: 'skewX(10deg)' }} />
+            <span style={{ transform: 'skewX(10deg)' }}>VỀ MENU CHÍNH</span>
           </button>
         </div>
+
       </div>
 
       <style>{`
@@ -69,147 +96,249 @@ export default function GameOverScreen() {
           justify-content: center;
           width: 100%;
           height: 100%;
-          background: radial-gradient(circle at center, rgba(239, 68, 68, 0.15) 0%, rgba(15, 23, 42, 0.96) 80%);
+          background: radial-gradient(circle at center, rgba(244, 63, 94, 0.15) 0%, rgba(3, 7, 18, 0.98) 90%);
           padding: 20px;
           pointer-events: auto;
         }
 
-        .gameover-card {
+        .gameover-card-gaming {
           width: 100%;
-          max-width: 480px;
-          padding: 40px 30px;
+          max-width: 440px;
+          padding: 35px 25px;
           text-align: center;
           display: flex;
           flex-direction: column;
           align-items: center;
           gap: 24px;
-          border-color: rgba(239, 68, 68, 0.25);
+          background: rgba(15, 23, 42, 0.94);
         }
 
-        .gameover-title {
-          font-size: 2.5rem;
-          background: linear-gradient(135deg, #f87171, #ef4444);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          text-shadow: 0 0 10px rgba(239, 68, 68, 0.2);
+        .gameover-title-gaming {
+          font-size: 3.2rem;
+          color: var(--pink-neon);
+          text-shadow: 0 0 10px rgba(244, 63, 94, 0.4);
+          line-height: 1.1;
         }
 
-        .gameover-subtitle {
-          color: rgba(255, 255, 255, 0.6);
-          font-size: 0.95rem;
+        .gameover-subtitle-gaming {
+          color: #94a3b8;
+          font-size: 0.9rem;
+          margin-top: -6px;
         }
 
-        .new-record-badge {
+        /* Shake animation when crash */
+        .shake-anim {
+          animation: crash-shake 0.5s ease-out;
+        }
+
+        @keyframes crash-shake {
+          0%, 100% { transform: translate(0, 0); }
+          10%, 30%, 50%, 70%, 90% { transform: translate(-4px, -2px); }
+          20%, 40%, 60%, 80% { transform: translate(4px, 2px); }
+        }
+
+        .new-record-badge-gaming {
           display: flex;
           align-items: center;
           gap: 8px;
-          background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(245, 158, 11, 0.2));
-          border: 1px solid rgba(251, 191, 36, 0.4);
-          color: #f59e0b;
-          padding: 8px 20px;
-          border-radius: 50px;
+          background: linear-gradient(135deg, var(--accent-neon), var(--pink-neon));
+          color: #000;
+          padding: 6px 16px;
           font-size: 0.9rem;
-          font-weight: 800;
-          letter-spacing: 1px;
-          box-shadow: 0 0 15px rgba(251, 191, 36, 0.15);
-          animation: pulse-glow 2s infinite alternate;
+          font-weight: 900;
+          box-shadow: 0 0 15px rgba(244, 63, 94, 0.4);
+          transform: rotate(-2deg);
         }
 
         .sparkle-icon {
-          animation: spin 3s linear infinite;
+          animation: spin-sparkle 2.5s linear infinite;
         }
 
-        .stats-showcase {
-          width: 100%;
-          background: rgba(255, 255, 255, 0.02);
-          border: 1px solid rgba(255, 255, 255, 0.04);
-          border-radius: 12px;
-          padding: 16px;
+        @keyframes spin-sparkle {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+        }
+
+        /* --- SHIPPER RECEIPT DESIGN --- */
+        .shipper-receipt-wrapper {
+          width: 95%;
+          position: relative;
+          filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.4));
+        }
+
+        .receipt-sawtooth-top {
+          height: 8px;
+          background-image: linear-gradient(135deg, transparent 4px, #f5f5f4 4px),
+                            linear-gradient(225deg, transparent 4px, #f5f5f4 4px);
+          background-position: 0 0;
+          background-repeat: repeat-x;
+          background-size: 8px 8px;
+        }
+
+        .receipt-sawtooth-bottom {
+          height: 8px;
+          background-image: linear-gradient(45deg, transparent 4px, #f5f5f4 4px),
+                            linear-gradient(-45deg, transparent 4px, #f5f5f4 4px);
+          background-position: 0 100%;
+          background-repeat: repeat-x;
+          background-size: 8px 8px;
+        }
+
+        .shipper-receipt {
+          background: #f5f5f4;
+          color: #1c1917;
+          padding: 16px 20px;
+          font-family: 'Courier New', Courier, monospace;
+          font-size: 0.85rem;
+          text-align: left;
           display: flex;
           flex-direction: column;
-          gap: 12px;
+          gap: 10px;
         }
 
-        .stat-row {
+        .receipt-header {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 2px;
+          text-align: center;
+        }
+
+        .receipt-title {
+          font-size: 1.15rem;
+          font-weight: 900;
+          color: #292524;
+          border-bottom: 2px solid #292524;
+          padding-bottom: 2px;
+          margin-bottom: 4px;
+        }
+
+        .receipt-order-id, .receipt-date {
+          font-size: 0.75rem;
+          color: #78716c;
+        }
+
+        .receipt-divider {
+          border-top: 1px dashed #78716c;
+          width: 100%;
+          margin: 4px 0;
+        }
+
+        .receipt-body {
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+        }
+
+        .receipt-row {
           display: flex;
           justify-content: space-between;
-          align-items: center;
+          width: 100%;
+        }
+
+        .receipt-bold {
+          font-weight: bold;
+          color: #0c0a09;
+        }
+
+        .text-green {
+          color: #166534;
+        }
+
+        .receipt-footer {
+          margin: 4px 0;
+        }
+
+        .total-row {
           font-size: 0.95rem;
+          font-weight: bold;
+          color: #1c1917;
         }
 
-        .stat-row.border-top {
-          border-top: 1px solid rgba(255, 255, 255, 0.06);
-          padding-top: 12px;
+        .total-val {
+          font-size: 1.1rem;
+          color: #b45309;
+        }
+
+        .receipt-thanks {
+          text-align: center;
+          font-size: 0.75rem;
+          color: #78716c;
           margin-top: 4px;
-        }
-
-        .stat-row .label {
-          color: rgba(255, 255, 255, 0.5);
-          font-weight: 600;
           letter-spacing: 0.5px;
         }
 
-        .stat-row .value {
-          font-family: var(--font-display);
-          font-weight: 800;
-          font-size: 1.25rem;
-        }
-
-        .primary-text {
-          color: var(--primary-light);
-        }
-
-        .coffee-text {
-          color: #fbbf24;
-        }
-
-        .gold-text {
-          color: #fbbf24;
-          text-shadow: 0 0 8px rgba(251, 191, 36, 0.2);
-        }
-
-        .action-buttons {
+        /* --- ACTION BUTTONS --- */
+        .action-buttons-gaming {
           display: flex;
           flex-direction: column;
           gap: 12px;
-          width: 100%;
-          margin-top: 8px;
+          width: 95%;
+          margin-top: 10px;
         }
 
-        .replay-btn {
-          width: 100%;
-          justify-content: center;
-          padding: 14px;
-          box-shadow: var(--shadow-md), 0 0 15px rgba(239, 68, 68, 0.3);
-          background: linear-gradient(135deg, #ef4444, #b91c1c);
-        }
-
-        .replay-btn:hover {
-          box-shadow: var(--shadow-lg), 0 0 25px rgba(239, 68, 68, 0.5);
-        }
-
-        .menu-btn {
-          width: 100%;
-          justify-content: center;
+        .btn-primary-gaming {
+          background: linear-gradient(135deg, var(--accent-neon), hsl(15, 90%, 45%));
+          color: #000;
+          border: 2px solid #000;
           padding: 12px;
+          font-size: 1.15rem;
+          cursor: pointer;
+          transform: skewX(-10deg);
+          box-shadow: 4px 4px 0 var(--pink-neon);
+          transition: all 0.1s steps(2);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
         }
 
-        @keyframes spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
+        .btn-primary-gaming:hover {
+          transform: skewX(-10deg) translate(-2px, -2px);
+          box-shadow: 6px 6px 0 var(--pink-neon);
         }
 
-        @keyframes pulse-glow {
-          0% { box-shadow: 0 0 10px rgba(251, 191, 36, 0.1); }
-          100% { box-shadow: 0 0 20px rgba(251, 191, 36, 0.3); }
+        .btn-primary-gaming:active {
+          transform: skewX(-10deg) translate(3px, 3px);
+          box-shadow: 1px 1px 0 var(--pink-neon);
+        }
+
+        .btn-secondary-gaming {
+          background: #1e293b;
+          color: #e2e8f0;
+          border: 2px solid #000;
+          padding: 10px;
+          font-size: 1rem;
+          cursor: pointer;
+          transform: skewX(-10deg);
+          box-shadow: 4px 4px 0 #000;
+          transition: all 0.1s steps(2);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+        }
+
+        .btn-secondary-gaming:hover {
+          transform: skewX(-10deg) translate(-1px, -1px);
+          box-shadow: 5px 5px 0 #000;
+          background: #334155;
+        }
+
+        .btn-secondary-gaming:active {
+          transform: skewX(-10deg) translate(3px, 3px);
+          box-shadow: 1px 1px 0 #000;
         }
 
         @media (max-width: 480px) {
-          .gameover-card {
-            padding: 30px 20px;
+          .gameover-card-gaming {
+            padding: 30px 15px;
           }
-          .gameover-title {
-            font-size: 2rem;
+          .gameover-title-gaming {
+            font-size: 2.5rem;
+          }
+          .shipper-receipt {
+            padding: 12px 14px;
           }
         }
       `}</style>

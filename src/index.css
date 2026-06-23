@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Outfit:wght@100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Outfit:wght@100..900&display=swap');
 
 /* --- DESIGN TOKENS & RESET --- */
 :root {
@@ -13,17 +13,24 @@
   --accent: hsl(var(--accent-hue), 95%, 50%);
   --accent-light: hsl(var(--accent-hue), 100%, 65%);
   --accent-dark: hsl(var(--accent-hue), 95%, 35%);
+
+  /* Neon Gaming Colors */
+  --primary-neon: hsl(142, 85%, 50%);
+  --accent-neon: hsl(24, 100%, 55%);
+  --pink-neon: hsl(320, 100%, 60%);
+  --cyan-neon: hsl(180, 100%, 50%);
   
   --neutral-dark: hsl(220, 25%, 10%);
   --neutral-deep: hsl(220, 30%, 5%);
   --neutral-light: hsl(220, 20%, 95%);
   
-  --glass-bg: rgba(15, 23, 42, 0.45);
-  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-bg: rgba(10, 15, 30, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.12);
   --glass-glow: rgba(74, 222, 128, 0.15);
   
   --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Montserrat', sans-serif;
+  --font-gaming: 'Bebas Neue', sans-serif;
   
   --shadow-sm: 0 2px 8px -1px rgba(0, 0, 0, 0.2);
   --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 16px -6px rgba(0, 0, 0, 0.4);
@@ -245,9 +252,85 @@ h2 {
 }
 
 .glow-orange-panel {
-  box-shadow: var(--shadow-lg), var(--glow-orange);
+  box-shadow: var(--shadow-lg), 0 0 15px hsla(24, 100%, 55%, 0.35);
 }
 
 .glow-green-panel {
-  box-shadow: var(--shadow-lg), var(--glow-green);
+  box-shadow: var(--shadow-lg), 0 0 15px hsla(142, 85%, 50%, 0.35);
 }
+
+/* --- GAMING & NEON STYLES (PHASE 9) --- */
+.gaming-font {
+  font-family: var(--font-gaming);
+  letter-spacing: 1px;
+}
+
+.gaming-slanted {
+  clip-path: polygon(12px 0px, 100% 0px, calc(100% - 12px) 100%, 0% 100%);
+}
+
+.gaming-slanted-card {
+  clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+}
+
+.caution-stripes {
+  background: repeating-linear-gradient(
+    -45deg,
+    #000,
+    #000 12px,
+    var(--accent-neon) 12px,
+    var(--accent-neon) 24px
+  );
+}
+
+.neon-border-green {
+  border: 2px solid var(--primary-neon);
+  box-shadow: 0 0 10px hsla(142, 85%, 50%, 0.3), inset 0 0 10px hsla(142, 85%, 50%, 0.1);
+}
+
+.neon-border-orange {
+  border: 2px solid var(--accent-neon);
+  box-shadow: 0 0 10px hsla(24, 100%, 55%, 0.3), inset 0 0 10px hsla(24, 100%, 55%, 0.1);
+}
+
+.neon-border-pink {
+  border: 2px solid var(--pink-neon);
+  box-shadow: 0 0 10px hsla(320, 100%, 60%, 0.3), inset 0 0 10px hsla(320, 100%, 60%, 0.1);
+}
+
+.neon-flicker {
+  animation: neon-flicker-anim 3s infinite alternate;
+}
+
+@keyframes neon-flicker-anim {
+  0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+    text-shadow: 
+      0 0 4px #fff,
+      0 0 10px var(--pink-neon),
+      0 0 20px var(--pink-neon),
+      0 0 40px var(--pink-neon);
+    opacity: 1;
+  }
+  20%, 24%, 55% {
+    text-shadow: none;
+    opacity: 0.7;
+  }
+}
+
+.glitch-text {
+  position: relative;
+  animation: glitch-anim 2s infinite linear alternate-reverse;
+}
+
+@keyframes glitch-anim {
+  0% {
+    text-shadow: -2px 0 var(--cyan-neon), 2px 0 var(--pink-neon);
+  }
+  50% {
+    text-shadow: 2px 0 var(--cyan-neon), -2px 0 var(--pink-neon);
+  }
+  100% {
+    text-shadow: -1px 0 var(--cyan-neon), 1px 0 var(--pink-neon);
+  }
+}
+
