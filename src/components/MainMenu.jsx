@@ -1,11 +1,23 @@
 import React from 'react';
 import { useGameStore } from '../store/useGameStore';
-import { Play, Trophy, Keyboard } from 'lucide-react';
+import { Play, Trophy, Keyboard, Smartphone } from 'lucide-react';
 import { initAudio, playBGM } from '../utils/audioManager';
 
 export default function MainMenu() {
   const startGame = useGameStore((state) => state.startGame);
   const highScore = useGameStore((state) => state.highScore);
+  const [isTouchDevice, setIsTouchDevice] = React.useState(false);
+
+  React.useEffect(() => {
+    const checkTouch = () => {
+      return (
+        'ontouchstart' in window ||
+        navigator.maxTouchPoints > 0 ||
+        navigator.msMaxTouchPoints > 0
+      );
+    };
+    setIsTouchDevice(checkTouch());
+  }, []);
 
   const handleStart = () => {
     initAudio();
@@ -33,31 +45,61 @@ export default function MainMenu() {
 
         <div className="instructions-section">
           <h3>
-            <Keyboard size={16} style={{ marginRight: '6px', verticalAlign: 'middle' }} />
-            Hướng dẫn điều khiển
+            {isTouchDevice ? (
+              <>
+                <Smartphone size={16} style={{ marginRight: '6px', verticalAlign: 'middle' }} />
+                Hướng dẫn điều khiển (Vuốt màn hình)
+              </>
+            ) : (
+              <>
+                <Keyboard size={16} style={{ marginRight: '6px', verticalAlign: 'middle' }} />
+                Hướng dẫn điều khiển
+              </>
+            )}
           </h3>
-          <div className="keys-grid">
-            <div className="key-item">
-              <span className="key-cap">A</span>
-              <span className="key-cap">←</span>
-              <span className="key-desc">Làn Trái</span>
+          {isTouchDevice ? (
+            <div className="keys-grid">
+              <div className="key-item">
+                <span className="key-cap">←</span>
+                <span className="key-desc">Vuốt Trái: Làn Trái</span>
+              </div>
+              <div className="key-item">
+                <span className="key-cap">→</span>
+                <span className="key-desc">Vuốt Phải: Làn Phải</span>
+              </div>
+              <div className="key-item">
+                <span className="key-cap">↑</span>
+                <span className="key-desc">Vuốt Lên: Nhảy</span>
+              </div>
+              <div className="key-item">
+                <span className="key-cap">↓</span>
+                <span className="key-desc">Vuốt Xuống: Trượt</span>
+              </div>
             </div>
-            <div className="key-item">
-              <span className="key-cap">D</span>
-              <span className="key-cap">→</span>
-              <span className="key-desc">Làn Phải</span>
+          ) : (
+            <div className="keys-grid">
+              <div className="key-item">
+                <span className="key-cap">A</span>
+                <span className="key-cap">←</span>
+                <span className="key-desc">Làn Trái</span>
+              </div>
+              <div className="key-item">
+                <span className="key-cap">D</span>
+                <span className="key-cap">→</span>
+                <span className="key-desc">Làn Phải</span>
+              </div>
+              <div className="key-item">
+                <span className="key-cap">W</span>
+                <span className="key-cap">↑</span>
+                <span className="key-desc">Nhảy Lên</span>
+              </div>
+              <div className="key-item">
+                <span className="key-cap">S</span>
+                <span className="key-cap">↓</span>
+                <span className="key-desc">Trượt Xuống</span>
+              </div>
             </div>
-            <div className="key-item">
-              <span className="key-cap">W</span>
-              <span className="key-cap">↑</span>
-              <span className="key-desc">Nhảy Lên</span>
-            </div>
-            <div className="key-item">
-              <span className="key-cap">S</span>
-              <span className="key-cap">↓</span>
-              <span className="key-desc">Trượt Xuống</span>
-            </div>
-          </div>
+          )}
         </div>
       </div>
 

@@ -42,6 +42,15 @@ import Effects from './Effects';
       camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetX, 4 * dt);
       camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetY, 4 * dt);
       camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetZ, 4 * dt);
+
+      // Responsive FOV adjustment for portrait/mobile screen aspect ratio
+      const aspect = state.size.width / state.size.height;
+      if (aspect < 1) {
+        camera.fov = 60 + (1 - aspect) * 28;
+      } else {
+        camera.fov = 60;
+      }
+      camera.updateProjectionMatrix();
       
       // Look point: slightly offset from current player lane
       const lookTarget = new THREE.Vector3(

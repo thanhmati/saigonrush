@@ -28,66 +28,174 @@ export default function Player() {
   const jumpForce = 11.5; // Initial jump velocity
   const slideDuration = 0.75; // seconds
 
-  // Handle keyboard inputs
+  // Handle inputs (Keyboard + Touch + Mouse Drag)
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (gameState !== 'PLAYING') return;
+    if (gameState !== 'PLAYING') return;
 
-      const key = e.key.toLowerCase();
-
-      // Horizontal controls (Lane switching)
-      if (key === 'a' || e.key === 'ArrowLeft') {
-        const nextLane = Math.max(-1, currentLane - 1);
-        if (nextLane !== currentLane) {
-          setLane(nextLane);
-        }
-      } else if (key === 'd' || e.key === 'ArrowRight') {
-        const nextLane = Math.min(1, currentLane + 1);
-        if (nextLane !== currentLane) {
-          setLane(nextLane);
-        }
-      }
-
-      // Vertical controls (Jump & Slide)
-      if (key === 'w' || e.key === 'ArrowUp' || e.key === ' ') {
-        e.preventDefault(); // Stop browser spacebar scrolling
-        
-        // Jump trigger
-        if (!isJumping.current) {
-          // If we were sliding, cancel it immediately
-          if (isSliding.current) {
-            isSliding.current = false;
-            slideTimer.current = 0;
-          }
-          isJumping.current = true;
-          jumpVelocity.current = jumpForce;
-          if (playerRef.current) {
-            playerRef.current.position.y = 0.05; // pop off the ground slightly
-          }
-          playSFX('jump');
-        }
-      } else if (key === 's' || e.key === 'ArrowDown') {
-        e.preventDefault();
-
-        // Slide trigger
-        if (isJumping.current) {
-          // Fast dive (cancel jump instantly and drop to the floor)
-          isJumping.current = false;
-          jumpVelocity.current = 0;
-          if (playerRef.current) {
-            playerRef.current.position.y = 0;
-          }
-        }
-        
-        // Start or refresh sliding
-        isSliding.current = true;
-        slideTimer.current = slideDuration;
-        playSFX('slide');
+    // Helper actions to avoid code duplication
+    const triggerMoveLeft = () => {
+      const nextLane = Math.max(-1, currentLane - 1);
+      if (nextLane !== currentLane) {
+        setLane(nextLane);
       }
     };
 
+    const triggerMoveRight = () => {
+      const nextLane = Math.min(1, currentLane + 1);
+      if (nextLane !== currentLane) {
+        setLane(nextLane);
+      }
+    };
+
+    const triggerJump = () => {
+      if (!isJumping.current) {
+        if (isSliding.current) {
+          isSliding.current = false;
+          slideTimer.current = 0;
+        }
+        isJumping.current = true;
+        jumpVelocity.current = jumpForce;
+        if (playerRef.current) {
+          playerRef.current.position.y = 0.05; // pop off the ground slightly
+        }
+        playSFX('jump');
+      }
+    };
+
+    const triggerSlide = () => {
+      if (isJumping.current) {
+        isJumping.current = false;
+        jumpVelocity.current = 0;
+        if (playerRef.current) {
+          playerRef.current.position.y = 0;
+        }
+      }
+      isSliding.current = true;
+      slideTimer.current = slideDuration;
+      playSFX('slide');
+    };
+
+    // 1. Keyboard Controls
+    const handleKeyDown = (e) => {
+      const key = e.key.toLowerCase();
+
+      if (key === 'a' || e.key === 'ArrowLeft') {
+        triggerMoveLeft();
+      } else if (key === 'd' || e.key === 'ArrowRight') {
+        triggerMoveRight();
+      }
+
+      if (key === 'w' || e.key === 'ArrowUp' || e.key === ' ') {
+        e.preventDefault(); // Stop browser spacebar scrolling
+        triggerJump();
+      } else if (key === 's' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        triggerSlide();
+      }
+    };
+
+    // 2. Gesture Control Variables (Touch & Mouse)
+    let startX = 0;
+    let startY = 0;
+    let startTime = 0;
+    let isMouseDown = false;
+
+    // Common helper to resolve swipe direction
+    const handleSwipe = (endX, endY, duration) => {
+      const minDistance = 35; // minimum swipe distance in px
+      const maxTime = 400;    // maximum swipe duration in ms
+
+      if (duration > maxTime) return;
+
+      const diffX = endX - startX;
+      const diffY = endY - startY;
+
+      if (Math.abs(diffX) > Math.abs(diffY)) {
+        // Horizontal Swipe
+        if (Math.abs(diffX) >= minDistance) {
+          if (diffX > 0) {
+            triggerMoveRight();
+          } else {
+            triggerMoveLeft();
+          }
+        }
+      } else {
+        // Vertical Swipe
+        if (Math.abs(diffY) >= minDistance) {
+          if (diffY < 0) {
+            triggerJump();
+          } else {
+            triggerSlide();
+          }
+        }
+      }
+    };
+
+    // Touch Event Handlers
+    const handleTouchStart = (e) => {
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      startTime = Date.now();
+    };
+
+    const handleTouchMove = (e) => {
+      // Prevent browser default pull-to-refresh or page bouncing while playing
+      if (e.cancelable) {
+        e.preventDefault();
+      }
+    };
+
+    const handleTouchEnd = (e) => {
+      if (e.changedTouches.length === 0) return;
+      const endX = e.changedTouches[0].clientX;
+      const endY = e.changedTouches[0].clientY;
+      const duration = Date.now() - startTime;
+      handleSwipe(endX, endY, duration);
+    };
+
+    // Mouse Drag/Swipe Simulation (for easy desktop testing)
+    const handleMouseDown = (e) => {
+      // Only track left clicks
+      if (e.button !== 0) return;
+      startX = e.clientX;
+      startY = e.clientY;
+      startTime = Date.now();
+      isMouseDown = true;
+    };
+
+    const handleMouseUp = (e) => {
+      if (!isMouseDown) return;
+      isMouseDown = false;
+      const endX = e.clientX;
+      const endY = e.clientY;
+      const duration = Date.now() - startTime;
+      handleSwipe(endX, endY, duration);
+    };
+
+    const handleMouseLeave = () => {
+      isMouseDown = false;
+    };
+
+    // Register event listeners
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('touchstart', handleTouchStart, { passive: false });
+    window.addEventListener('touchmove', handleTouchMove, { passive: false });
+    window.addEventListener('touchend', handleTouchEnd, { passive: false });
+
+    window.addEventListener('mousedown', handleMouseDown);
+    window.addEventListener('mouseup', handleMouseUp);
+    window.addEventListener('mouseleave', handleMouseLeave);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('touchend', handleTouchEnd);
+
+      window.removeEventListener('mousedown', handleMouseDown);
+      window.removeEventListener('mouseup', handleMouseUp);
+      window.removeEventListener('mouseleave', handleMouseLeave);
+    };
   }, [gameState, currentLane, setLane]);
 
   // Frame animation loop

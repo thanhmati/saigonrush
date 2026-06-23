@@ -150,21 +150,21 @@ gantt
 ### Phase 7: Hỗ trợ thiết bị di động & Tương tác cảm ứng (Mobile Support & Touch Interaction)
 **Mục tiêu:** Nâng cấp game để chơi mượt mà trên điện thoại và máy tính bảng, hỗ trợ giao diện responsive và các thao tác vuốt (swipe), chạm (touch).
 
-- [ ] **Task 7.1: Xây dựng cơ chế nhận diện vuốt (Swipe Gestures)**
-  - [ ] Lập trình bộ lắng nghe sự kiện touch (`onTouchStart`, `onTouchMove`, `onTouchEnd`) trên màn hình game.
-  - [ ] Tính toán khoảng cách (delta X, delta Y) và vận tốc vuốt để nhận diện các cử chỉ:
+- [x] **Task 7.1: Xây dựng cơ chế nhận diện vuốt (Swipe Gestures)**
+  - [x] Lập trình bộ lắng nghe sự kiện touch (`onTouchStart`, `onTouchMove`, `onTouchEnd`) trên màn hình game.
+  - [x] Tính toán khoảng cách (delta X, delta Y) và vận tốc vuốt để nhận diện các cử chỉ:
     - Vuốt Sang Trái (Swipe Left): Di chuyển shipper sang làn trái (tương ứng phím A/ArrowLeft).
     - Vuốt Sang Phải (Swipe Right): Di chuyển shipper sang làn phải (tương ứng phím D/ArrowRight).
     - Vuốt Lên (Swipe Up): Thực hiện hành động Nhảy (Jump) (tương ứng phím W/Space/Up).
     - Vuốt Xuống (Swipe Down): Thực hiện hành động Trượt (Slide) (tương ứng phím S/Down).
-  - [ ] Đảm bảo cơ chế vuốt không bị xung đột với các cử chỉ cuộn trang mặc định của trình duyệt di động (ngăn chặn `preventDefault` cho các sự kiện chạm/vuốt trên vùng Canvas).
-- [ ] **Task 7.2: Tối ưu hóa giao diện responsive trên di động (Mobile Responsive UI)**
-  - [ ] Thiết kế các layout CSS linh hoạt cho màn hình HUD và các Menu (Main Menu, Game Over Screen) để hiển thị sắc nét trên cả màn hình dọc (Portrait) và màn hình ngang (Landscape).
-  - [ ] Điều chỉnh kích thước font chữ, các nút bấm (Start, Play Again) có kích thước mục tiêu chạm (tap target) lớn (tối thiểu 48px) để người chơi dễ dàng chạm bằng ngón tay.
-  - [ ] Tối ưu hóa vùng hiển thị Canvas 3D của R3F để tự động co giãn và điều chỉnh góc nhìn Camera (Field of View / Aspect Ratio) phù hợp với tỷ lệ màn hình dọc của điện thoại di động (thường hẹp chiều ngang hơn máy tính).
-- [ ] **Task 7.3: Hỗ trợ nút điều khiển ảo hoặc hướng dẫn chơi trên di động**
-  - [ ] Tự động phát hiện thiết bị di động (Mobile Device Detection) qua User-Agent hoặc Media Queries cảm ứng.
-  - [ ] Cập nhật màn hình hướng dẫn chơi (MainMenu): Thay vì chỉ hiển thị phím `A/D/W/S`, hiển thị hình vẽ minh họa cử chỉ vuốt (Swipe left/right/up/down) cho người dùng di động.
-  - [ ] Kiểm tra và tinh chỉnh độ nhạy của cử chỉ vuốt để đảm bảo phản hồi tức thì và không bị trễ nhịp game.
+  - [x] Đảm bảo cơ chế vuốt không bị xung đột với các cử chỉ cuộn trang mặc định của trình duyệt di động (ngăn chặn `preventDefault` cho các sự kiện chạm/vuốt trên vùng Canvas).
+- [x] **Task 7.2: Tối ưu hóa giao diện responsive trên di động (Mobile Responsive UI)**
+  - [x] Thiết kế các layout CSS linh hoạt cho màn hình HUD và các Menu (Main Menu, Game Over Screen) để hiển thị sắc nét trên cả màn hình dọc (Portrait) và màn hình ngang (Landscape).
+  - [x] Điều chỉnh kích thước font chữ, các nút bấm (Start, Play Again) có kích thước mục tiêu chạm (tap target) lớn (tối thiểu 48px) để người chơi dễ dàng chạm bằng ngón tay.
+  - [x] Tối ưu hóa vùng hiển thị Canvas 3D của R3F để tự động co giãn và điều chỉnh góc nhìn Camera (Field of View / Aspect Ratio) phù hợp với tỷ lệ màn hình dọc của điện thoại di động (thường hẹp chiều ngang hơn máy tính).
+- [x] **Task 7.3: Hỗ trợ nút điều khiển ảo hoặc hướng dẫn chơi trên di động**
+  - [x] Tự động phát hiện thiết bị di động (Mobile Device Detection) qua User-Agent hoặc Media Queries cảm ứng.
+  - [x] Cập nhật màn hình hướng dẫn chơi (MainMenu): Thay vì chỉ hiển thị phím `A/D/W/S`, hiển thị hình vẽ minh họa cử chỉ vuốt (Swipe left/right/up/down) cho người dùng di động.
+  - [x] Kiểm tra và tinh chỉnh độ nhạy của cử chỉ vuốt để đảm bảo phản hồi tức thì và không bị trễ nhịp game.
 
 *Tiêu chí nghiệm thu Phase 7:* Game tự động nhận diện thiết bị di động, tự động co giãn giao diện hiển thị vừa vặn màn hình điện thoại ở cả chiều ngang và dọc. Người chơi có thể dùng ngón tay vuốt mượt mà để điều khiển shipper nhảy, trượt và chuyển làn nhanh chóng, đạt trải nghiệm chơi tương tự như bản máy tính.
