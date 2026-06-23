@@ -27,6 +27,8 @@ gantt
     Thay thế Procedural Models bằng file .glb :p8, after p7, 5d
     section Phase 9: UI Gaming Redesign
     Thiết kế lại giao diện người dùng :p9, after p8, 4d
+    section Phase 10: Saigon Street Fever & Shop
+    Cơn sốt đường phố & Nâng cấp Shipper :p10, after p9, 6d
 ```
 
 ---
@@ -309,4 +311,28 @@ function MotorbikeGLBModel({ isDynamic, color }) {
   - [x] Tối ưu CSS để không ảnh hưởng đến FPS của game (giữ vững ≥ 60 FPS).
 
 *Tiêu chí nghiệm thu Phase 9:* Giao diện mang lại cảm giác gaming rõ rệt, kết hợp hài hòa văn hóa Sài Gòn cổ điển và phong cách thể thao/neon hiện đại. Tất cả các nút bấm, hiệu ứng hover, tiến trình tải tài nguyên hoạt động mượt mà. Game responsive tốt trên cả PC và Mobile, không bị lỗi hiển thị hay tràn khung.
+
+---
+
+### Phase 10: Cơn Sốt Đường Phố & Nâng Cấp Shipper (Saigon Street Fever & Shop)
+**Mục tiêu:** Tích hợp hệ thống tiến trình game & kinh tế (ví tiền cà phê, cửa hàng nâng cấp power-up, mở khóa xe/skin mới), cơ chế cao trào Fever Mode chạy trên dây điện cao thế, và cơ chế loạng choạng cứu mạng Chaser kết hợp điểm thưởng Near Miss.
+
+- [ ] **Task 10.1: Nâng cấp Zustand Store & Cơ chế Tích lũy Cà phê**
+  - [ ] Thêm biến `totalCoffee` tích lũy vĩnh viễn lưu vào `localStorage`.
+  - [ ] Xây dựng các action `spendCoffee()`, `upgradePowerup()`, `selectSkin()` trong `useGameStore.js`.
+- [ ] **Task 10.2: Xây dựng Cửa hàng Sài Gòn (Saigon Shop UI)**
+  - [ ] Thiết kế màn hình Shop mang phong cách tạp hóa vỉa hè neon rực rỡ.
+  - [ ] Tạo giao diện nâng cấp thời gian hiệu lực cho Nón Lá, Bánh Mì, Trà Đá.
+  - [ ] Thêm phần lựa chọn và mở khóa xe máy/skin mới (Xe Cub cổ điển, Vespa sang chảnh, Xe máy điện).
+- [ ] **Task 10.3: Triển khai Kẻ rượt đuổi & Va chạm loạng choạng (Chaser & Stumble)**
+  - [ ] Thêm mô hình kẻ rượt đuổi (chó cỏ hoặc shipper đối thủ) chạy phía sau camera.
+  - [ ] Lập trình cơ chế vấp ngã loạng choạng (giảm tốc, rung camera, kẻ rượt đuổi áp sát) khi va chạm nhẹ và Game Over nếu tiếp tục va chạm.
+  - [ ] Tích hợp hệ thống nhận diện lách xe sát nút (Near Miss Detection) và tặng điểm thưởng kèm hiệu ứng bay neon "+100 NEAR MISS!".
+- [ ] **Task 10.4: Triển khai Cơn sốt Sài Gòn (Saigon Fever Mode)**
+  - [ ] Thiết lập làn chạy trên không (dây điện chằng chịt) ở độ cao Y = 8.0.
+  - [ ] Tích hợp vật phẩm Ớt Siêu Cay (Chili Power-up) để kích hoạt Fever Mode.
+  - [ ] Tự động chuyển camera lên cao rộng mở, tắt spawn vật cản đất và kích hoạt cơn mưa cà phê kèm nam châm hút cực mạnh.
+  - [ ] Tăng tốc nhạc nền sang phiên bản remix sôi động và lerp nhân vật hạ cánh an toàn khi hết giờ.
+
+*Tiêu chí nghiệm thu Phase 10:* Người chơi tích lũy cà phê sau mỗi trận chạy, có thể mở khóa xe mới và nâng cấp power-up. Cơ chế Fever Mode kích hoạt mượt mà, camera đổi góc điện ảnh, nhân vật bay trên không hút cà phê trên nền nhạc sôi động mà không tụt FPS. Va chạm nhẹ không làm chết game ngay mà kích hoạt Chaser và rung màn hình, người chơi có cơ hội sống sót. Điểm thưởng Near Miss hiển thị hiệu quả khi né tránh sát nút.
 
