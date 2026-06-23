@@ -4,10 +4,6 @@ import * as THREE from 'three';
 import { useGameStore } from '../store/useGameStore';
 import { playSFX } from '../utils/audioManager';
 
-// ==========================================
-// 1. PROCEDURAL LOW-POLY MODELS FOR ITEMS
-// ==========================================
-
 // --- 1.1 Coffee Cup (Cà phê sữa đá) ---
 function CoffeeCupModel() {
   return (
@@ -15,40 +11,29 @@ function CoffeeCupModel() {
       {/* Plastic Cup (Transparent Cylinder) */}
       <mesh castShadow position={[0, 0.28, 0]}>
         <cylinderGeometry args={[0.15, 0.11, 0.5, 12]} />
-        <meshStandardMaterial 
-          color="#f8fafc" 
-          transparent 
-          opacity={0.4} 
-          roughness={0.1} 
-          metalness={0.1}
-        />
+        <meshStandardMaterial color="#f8fafc" transparent opacity={0.4} roughness={0.1} metalness={0.1} />
       </mesh>
-
-      {/* Condensed Milk (Creamy yellow layer at the bottom) */}
+      {/* Condensed Milk */}
       <mesh position={[0, 0.08, 0]}>
         <cylinderGeometry args={[0.115, 0.11, 0.1, 10]} />
         <meshStandardMaterial color="#fef08a" roughness={0.8} />
       </mesh>
-
-      {/* Dark Iced Coffee Layer (Brown) */}
+      {/* Dark Iced Coffee */}
       <mesh position={[0, 0.26, 0]}>
         <cylinderGeometry args={[0.138, 0.118, 0.26, 10]} />
         <meshStandardMaterial color="#3f1e04" roughness={0.6} />
       </mesh>
-
-      {/* Cup Lid (Flat clear cylinder) */}
+      {/* Cup Lid */}
       <mesh position={[0, 0.54, 0]}>
         <cylinderGeometry args={[0.16, 0.16, 0.03, 12]} />
         <meshStandardMaterial color="#ffffff" transparent opacity={0.6} roughness={0.1} />
       </mesh>
-
       {/* Green Straw */}
       <mesh position={[0.04, 0.44, 0.02]} rotation={[0.2, 0, -0.15]}>
         <cylinderGeometry args={[0.015, 0.015, 0.48, 6]} />
         <meshStandardMaterial color="#22c55e" roughness={0.5} />
       </mesh>
-
-      {/* Ice Cubes (Small white boxes floating inside coffee) */}
+      {/* Ice Cubes */}
       <mesh position={[-0.04, 0.28, 0.03]} rotation={[0.4, 0.2, 0.1]}>
         <boxGeometry args={[0.06, 0.06, 0.06]} />
         <meshStandardMaterial color="#ffffff" transparent opacity={0.85} roughness={0.1} />

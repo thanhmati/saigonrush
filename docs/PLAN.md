@@ -23,6 +23,8 @@ gantt
     Hiệu ứng hạt, Âm thanh & Tối ưu  :p6, after p5, 3d
     section Phase 7: Mobile Support
     Hỗ trợ di động & Thao tác vuốt/touch :p7, after p6, 3d
+    section Phase 8: GLB Model Integration
+    Thay thế Procedural Models bằng file .glb :p8, after p7, 5d
 ```
 
 ---
@@ -168,3 +170,107 @@ gantt
   - [x] Kiểm tra và tinh chỉnh độ nhạy của cử chỉ vuốt để đảm bảo phản hồi tức thì và không bị trễ nhịp game.
 
 *Tiêu chí nghiệm thu Phase 7:* Game tự động nhận diện thiết bị di động, tự động co giãn giao diện hiển thị vừa vặn màn hình điện thoại ở cả chiều ngang và dọc. Người chơi có thể dùng ngón tay vuốt mượt mà để điều khiển shipper nhảy, trượt và chuyển làn nhanh chóng, đạt trải nghiệm chơi tương tự như bản máy tính.
+
+---
+
+### Phase 8: Tích hợp mô hình 3D từ file .glb (GLB Model Integration)
+**Mục tiêu:** Thay thế toàn bộ các mô hình 3D dạng Procedural Geometry (xây dựng bằng BoxGeometry, CylinderGeometry, SphereGeometry,…) hiện tại bằng các file `.glb` thực tế có chất lượng mỹ thuật cao hơn, trong khi **đảm bảo tuyệt đối không phá vỡ bất kỳ cơ chế gameplay nào** đang hoạt động (AABB Collision, Object Pooling, Animation States, Physics Simulation).
+
+> **Nguyên tắc bất biến (Non-negotiable Constraints):**
+> 1. Hộp va chạm AABB (bounding box) vẫn phải giữ nguyên kích thước theo từng loại obstacle/collectible - không thay đổi số liệu `width/height/depth/yOffset` trong hàm `getObstacleSize()` trừ khi model mới có kích thước thực sự khác biệt lớn.
+> 2. Cơ chế Object Pool trong `ObstacleManager` và `CollectibleManager` không thay đổi logic - chỉ thay đổi phần render visual bên trong từng component model.
+> 3. Các `ref` dùng cho animation (wheelRef, frontWheelRef, nonLaRef...) vẫn phải được gán chính xác vào các node tương ứng trong GLTF scene graph.
+> 4. Toàn bộ `useFrame` game loop (di chuyển, va chạm, culling) không được thay đổi.
+
+#### Chiến lược thay thế (Replacement Strategy)
+Sử dụng hook `useGLTF` từ `@react-three/drei` để load model. Mỗi model GLB sẽ được **wrap trong một component riêng biệt** để cô lập phần tải/hiển thị, không làm ảnh hưởng đến logic pool bên ngoài.
+
+```javascript
+// Ví dụ pattern thay thế cho từng component model
+import { useGLTF } from '@react-three/drei';
+
+function MotorbikeGLBModel({ isDynamic, color }) {
+  const { scene, animations } = useGLTF('/assets/models/motorbike.glb');
+  const clone = useMemo(() => scene.clone(true), [scene]); // clone để pool an toàn
+  // Gán ref vào wheel node từ GLTF để giữ animation
+  const frontWheelRef = useRef();
+  useEffect(() => {
+    frontWheelRef.current = clone.getObjectByName('WheelFront');
+  }, [clone]);
+  // ...
+  return <primitive object={clone} />;
+}
+```
+
+- [x] **Task 8.1: Chuẩn bị và kiểm tra tài nguyên .glb**
+  - [x] Rà soát tất cả file `.glb` hiện có trong `public/assets/models/`: `motorbike.glb`, `bus.glb`, `cafe_cup.glb`, `banana_tree.glb`, `pine_tree.glb`.
+  - [x] Dùng công cụ [gltf-viewer](https://gltf-viewer.donmccurdy.com/) hoặc Blender để kiểm tra cấu trúc node, tên mesh, kích thước thực tế (bounding box) và danh sách animation clip (nếu có) của từng file.
+  - [x] Đo và ghi lại kích thước thực tế của từng model (width × height × depth) để cập nhật hoặc xác nhận lại các giá trị bounding box trong `getObstacleSize()`.
+  - [x] Preload tất cả các model `.glb` cần dùng bằng `useGLTF.preload('/assets/models/...')` ở cấp module để tránh giật lag khi spawn lần đầu.
+  - [x] Xác định danh sách các model cần tự chế thêm file `.glb` (ví dụ: `shipper.glb`, `barrier.glb`, `street_cart.glb`, `powerups.glb`) nếu chưa có sẵn, hoặc tạm thời giữ procedural cho những loại chưa có model.
+
+- [x] **Task 8.2: Tạo GLB Loader Utility và Asset Manifest**
+  - [x] Tạo file `src/utils/modelLoader.js` chứa hàm tiện ích load và clone GLTF model an toàn cho Object Pool.
+  - [x] Tạo file `src/config/modelManifest.js` định nghĩa mapping giữa obstacle/collectible type và đường dẫn file `.glb`, kèm fallback về procedural nếu file không tồn tại.
+
+- [x] **Task 8.3: Thay thế model Xe máy (Motorbike) bằng `motorbike.glb`**
+  - [x] Tạo component `MotorbikeGLBInner` + `MotorbikeModel` (Suspense wrapper) trong `src/game/Obstacles.jsx`.
+  - [x] Dùng `clone.getObjectByName(...)` để tìm và gán node bánh xe vào `wheelRef` (thử nhiều tên phổ biến).
+  - [x] Scale `[0.5, 0.5, 0.5]` để khớp với tọa độ game.
+  - [x] AABB `{ width: 0.6, height: 0.9, depth: 1.4, yOffset: 0.45 }` giữ nguyên.
+  - [x] Tích hợp `<Suspense fallback={<MotorbikeProcedural />}>` để tránh màn hình trắng.
+  - [x] Collision logic trong `getObstacleSize()` và `useFrame` không thay đổi.
+
+
+- [x] **Task 8.4: Thay thế model Xe buýt (Bus) bằng `bus.glb`**
+  - [x] Tạo component `BusGLBInner` + `BusModel` (Suspense wrapper) trong `src/game/Obstacles.jsx`.
+  - [x] Scale `[1, 1, 1]` (bus.glb đã đúng kích thước).
+  - [x] `<Text>` biển hiệu tuyến xe được gắn vào group bên trên GLB primitive.
+  - [x] AABB `{ width: 1.8, height: 2.4, depth: 6.0, yOffset: 1.2 }` giữ nguyên.
+  - [x] Collision `useFrame` với bus dynamic không thay đổi.
+
+
+- [x] **Task 8.5: Thay thế model Ly cà phê (Coffee Cup) bằng `cafe_cup.glb`**
+  - [x] Tạo component `CoffeeCupGLBInner` + `CoffeeCupModel` (Suspense wrapper) trong `src/game/Collectibles.jsx`.
+  - [x] `primitive` được render bên trong `<group ref={meshRef}>` - rotation.y và position.y float animation áp dụng lên group parent, không bị ảnh hưởng.
+  - [x] Floating animation (sine wave Y) và magnet attraction (lerp) vẫn hoạt động vì chúng control `meshRef` group, không phải model bên trong.
+  - [x] Collect collision với player không thay đổi.
+
+
+- [x] **Task 8.6: Thay thế cây trang trí bên đường bằng `banana_tree.glb` và `pine_tree.glb`**
+  - [x] Xác định và thay thế 4 nhóm cây procedural trong `Road.jsx`.
+  - [x] Tạo `BananaTreeGLB` (left sidewalk) và `PineTreeGLB` (right sidewalk) với `useMemo` clone.
+  - [x] Scale phù hợp: banana `[0.6, 0.6, 0.6]`, pine `[0.5, 0.5, 0.5]`.
+  - [x] Các cây không có bất kỳ collision logic nào.
+  - [x] `receiveShadow = false` trên cây để tối ưu FPS.
+
+
+- [x] **Task 8.7: Thay thế model Shipper Player bằng `shipper.glb` (nếu có)**
+  - [x] File `shipper.glb` chưa có trong `public/assets/models/` → giữ nguyên model procedural trong `Player.jsx`.
+  - [x] Ghi chú "Pending Asset" trong `modelManifest.js`.
+  - [x] Toàn bộ physics logic `useFrame` (lane lerp, jump gravity, slide squash, crash rotation) và `userData` vẫn nguyên vẹn.
+
+
+- [x] **Task 8.8: Thiết lập Suspense Loading và Graceful Fallback**
+  - [x] Tất cả components GLB được bọc trong `<Suspense fallback={<ProceduralFallback />}>`.
+  - [x] Procedural fallback hiển thị mô hình geometry đơn giản trong lúc chờ GLB.
+  - [x] `useGLTF.preload()` gọi tại module level trong `Obstacles.jsx`, `Collectibles.jsx`, `Road.jsx`.
+  - [x] `LoadingScreen.jsx` hiện tại đã có cơ chế delay - preload sẽ chạy trong thời gian đó.
+
+
+- [ ] **Task 8.9: Kiểm tra tích hợp tổng thể và tối ưu hiệu năng**
+  - [ ] Chạy game đầy đủ từ Menu → Playing → GameOver với tất cả models đã thay thế.
+  - [ ] Kiểm tra lần lượt:
+    - [ ] Va chạm với xe máy tĩnh/động → Game Over / Shield break đúng.
+    - [ ] Va chạm với xe buýt tĩnh/động → Game Over / Shield break đúng.
+    - [ ] Va chạm dây điện khi không slide → Game Over.
+    - [ ] Va chạm dây điện khi đang slide → Không bị game over.
+    - [ ] Nhảy qua xe cart / rào chắn → Không bị game over.
+    - [ ] Thu thập cà phê → Cộng điểm đúng.
+    - [ ] Thu thập power-ups → Kích hoạt đúng hiệu ứng.
+    - [ ] Magnet hút cà phê → Lerp animation về phía player đúng.
+  - [ ] Đo FPS trên Chrome/Safari/Firefox với tất cả models GLB, đảm bảo duy trì ≥ 60 FPS.
+  - [ ] Đo thời gian tải trang (Load Time) với các model GLB, đảm bảo < 5 giây trên mạng tiêu chuẩn (bao gồm thời gian tải models từ server).
+  - [ ] Nếu FPS < 60 hoặc tải > 5s: áp dụng Draco Compression cho các file `.glb` bằng `gltf-pipeline` hoặc `@gltf-transform/cli`.
+
+*Tiêu chí nghiệm thu Phase 8:* Tất cả models xe máy, xe buýt, ly cà phê được render từ file `.glb` với chất lượng đồ họa cao hơn. Toàn bộ cơ chế gameplay (AABB collision, object pooling, physics, power-ups) hoạt động chính xác như trước khi thay thế. Game duy trì ≥ 60 FPS và tải xong trong < 5 giây. Không có hiện tượng "pop-in" model gây giật khung hình khi spawn obstacle.
